@@ -1,0 +1,249 @@
+{
+  "title": "Lead Intake & Routing",
+  "context": "n8n  /  MOCK CRM",
+  "summary": "P1 gets one hour, P2 four hours and P3 a day. Only new P1 leads trigger an immediate local alert.",
+  "references": {
+    "1": {
+      "title": "Intake and branches",
+      "spans": [
+        {
+          "file": "workflow.json",
+          "start": 1,
+          "end": 536
+        }
+      ]
+    },
+    "2": {
+      "title": "Mock API",
+      "spans": [
+        {
+          "file": "mock-crm/server.js",
+          "start": 181,
+          "end": 281
+        }
+      ]
+    },
+    "3": {
+      "title": "Local storage",
+      "spans": [
+        {
+          "file": "mock-crm/database.js",
+          "start": 90,
+          "end": 138
+        },
+        {
+          "file": "mock-crm/database.js",
+          "start": 169,
+          "end": 238
+        }
+      ]
+    },
+    "4": {
+      "title": "SLA monitor",
+      "spans": [
+        {
+          "file": "sla-monitor-workflow.json",
+          "start": 1,
+          "end": 190
+        }
+      ]
+    }
+  },
+  "flow": [
+    {
+      "icon": "flow",
+      "label": "Intake",
+      "detail": "Hook or manual test",
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "icon": "shield",
+      "label": "Lead checks",
+      "detail": "Validate fields",
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "icon": "db",
+      "label": "Score + upsert",
+      "detail": "Budget and size",
+      "sources": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "icon": "alert",
+      "label": "Priority check",
+      "detail": "New P1 logs alert",
+      "sources": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "parent": 0,
+      "condition": "Unauthorized",
+      "icon": "lock",
+      "label": "Reject request",
+      "detail": "HTTP 401",
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "parent": 1,
+      "condition": "Bad fields",
+      "icon": "stop",
+      "label": "Quarantine",
+      "detail": "Queue then 422",
+      "sources": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "parent": 2,
+      "condition": "Duplicate",
+      "icon": "review",
+      "label": "Reuse lead",
+      "detail": "HTTP 200",
+      "sources": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "parent": 3,
+      "condition": "Other new leads",
+      "icon": "clock",
+      "label": "Standard reply",
+      "detail": "P2 or P3",
+      "sources": [
+        "1"
+      ]
+    }
+  ],
+  "routes": [],
+  "architecture": [
+    {
+      "name": "Lead intake",
+      "nodes": [
+        {
+          "icon": "flow",
+          "label": "n8n workflow",
+          "detail": "Normalize and score",
+          "sources": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "icon": "code",
+          "label": "Mock CRM API",
+          "detail": "Look up request key",
+          "sources": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "icon": "db",
+          "label": "SQLite",
+          "detail": "Lead and audit data",
+          "sources": [
+            "1",
+            "2",
+            "3"
+          ]
+        }
+      ],
+      "note": "Only new P1 records enter the executive alert branch. Invalid leads have a separate queue."
+    },
+    {
+      "name": "Independent SLA check",
+      "nodes": [
+        {
+          "icon": "clock",
+          "label": "Hourly or manual",
+          "detail": "Inactive export",
+          "sources": [
+            "4",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "icon": "search",
+          "label": "Query mock CRM",
+          "detail": "Find overdue leads",
+          "sources": [
+            "4",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "icon": "alert",
+          "label": "Internal alerts",
+          "detail": "One per breach key",
+          "sources": [
+            "4",
+            "2",
+            "3"
+          ]
+        }
+      ],
+      "note": "No overdue leads ends the run. The database checks for an existing breach alert per lead."
+    }
+  ],
+  "social": {
+    "icon": "clock",
+    "title": [
+      "Which leads",
+      "need attention first?"
+    ],
+    "items": [
+      {
+        "icon": "shield",
+        "label": "Screen incoming leads",
+        "detail": "Send invalid records to a review queue.",
+        "sources": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "icon": "calc",
+        "label": "Set a response target",
+        "detail": "Use company size and budget.",
+        "sources": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "icon": "alert",
+        "label": "Flag priority leads",
+        "detail": "New P1 records trigger a local alert.",
+        "sources": [
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    ]
+  },
+  "revision": "c852b18bf4bc03dac50423f4d8ce12bcbe840ea3",
+  "visibility": "Public"
+}

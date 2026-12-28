@@ -6,6 +6,29 @@ The n8n webhook receives a synthetic enquiry. The workflow normalizes the fields
 
 [Routing rules](lib/lead-processor.js) · [Sample leads](sample-input.json) · [Architecture](docs/ARCHITECTURE.md) · [Walkthrough](docs/DEMO-GUIDE.md)
 
+<!-- BW-VA1 -->
+## Workflow map
+
+P1 gets one hour, P2 four hours and P3 a day. Only new P1 leads trigger an immediate local alert.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/visual-architecture/workflow-dark.png">
+  <img src="docs/visual-architecture/workflow-light.png" alt="Lead Intake &amp; Routing · Intake → Lead checks → Score + upsert → Priority check" width="100%">
+</picture>
+
+[Light SVG](docs/visual-architecture/workflow-light.svg) · [Dark SVG](docs/visual-architecture/workflow-dark.svg) · [Source references](docs/visual-architecture/SOURCES.md) · [Editable data](docs/visual-architecture/diagram.json)
+
+<details>
+<summary>System architecture</summary>
+
+![Lead Intake & Routing components and boundaries](docs/visual-architecture/architecture.png)
+
+[Open architecture SVG](docs/visual-architecture/architecture.svg)
+
+</details>
+
+<!-- /BW-VA1 -->
+
 ## How a lead gets its deadline
 
 The diagram varies the budget for a company with ten employees. The workflow also checks the company size. The first matching rule wins.
