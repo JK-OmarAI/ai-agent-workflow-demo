@@ -11,12 +11,9 @@ The n8n webhook receives a synthetic enquiry. The workflow normalizes the fields
 
 P1 gets one hour, P2 four hours and P3 a day. Only new P1 leads trigger an immediate local alert.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/visual-architecture/workflow-dark.png">
-  <img src="docs/visual-architecture/workflow-light.png" alt="Lead Intake &amp; Routing · Intake → Lead checks → Score + upsert → Priority check" width="100%">
-</picture>
+<img src="docs/visual-architecture/workflow-dark.png" alt="Lead Intake &amp; Routing · Intake → Lead checks → Score + upsert → Priority check" width="100%">
 
-[Light SVG](docs/visual-architecture/workflow-light.svg) · [Dark SVG](docs/visual-architecture/workflow-dark.svg) · [Source references](docs/visual-architecture/SOURCES.md) · [Editable data](docs/visual-architecture/diagram.json)
+[BLACKWALL SVG](docs/visual-architecture/workflow-dark.svg) · [Source references](docs/visual-architecture/SOURCES.md) · [Editable data](docs/visual-architecture/diagram.json)
 
 <details>
 <summary>System architecture</summary>
